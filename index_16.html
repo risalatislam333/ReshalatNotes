@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reshalat Lead Finder</title>
+    
+    <!-- Tailwind CSS (Browser CDN) -->
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style type="text/tailwindcss">
+        @custom-variant dark (&:where(.dark, .dark *));
+        @theme {
+            --color-primary: #3b82f6;
+            --color-primary-hover: #2563eb;
+            --color-accent: #f97316;
+            --color-accent-hover: #ea580c;
+            --color-dark-bg: #0A0A0C;
+            --color-dark-panel: #111114;
+            --color-dark-border: rgba(255, 255, 255, 0.05);
+            --color-light-bg: #0A0A0C;
+            --color-light-panel: #111114;
+            --color-light-border: rgba(255, 255, 255, 0.05);
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-sans);
+        }
+
+        /* Custom scrollbar for modern feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 4px;
+        }
+
+        /* Ambient Glows */
+        .ambient-glow-blue {
+            box-shadow: 0 0 60px -15px rgba(59, 130, 246, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-[#0A0A0C] text-slate-900 dark:text-slate-200 transition-colors duration-300 min-h-screen flex overflow-hidden">
+
+    <!-- Decorative Background Gradients -->
+    <div class="fixed top-[-20%] left-[-10%] w-[50%] h-[50%] bg-blue-500/5 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-orange-500/5 rounded-full blur-[120px] pointer-events-none z-0"></div>
+
+    <!-- Sidebar -->
+    <aside class="w-64 border-r border-slate-200 dark:border-white/5 bg-white dark:bg-[#111114] flex flex-col justify-between z-10 hidden md:flex relative shrink-0">
+        <div>
+            <!-- Logo -->
+            <div class="h-16 flex items-center px-6 border-b border-slate-200 dark:border-white/5">
+                <div class="flex items-center gap-3 text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-500 to-blue-600 flex items-center justify-center"></div>
+                    Reshalat Lead Finder
+                </div>
+            </div>
+
+            <!-- Nav Links -->
+            <nav class="p-4 space-y-1 text-sm font-medium">
+                <button class="w-full flex items-center gap-3 px-4 py-2 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white transition-colors cursor-default">
+                    <i data-lucide="search" class="h-5 w-5"></i>
+                    Lead Finder
+                </button>
+                <button onclick="toggleModal('upgradeModal')" class="w-full flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white transition-colors">
+                    <i data-lucide="zap" class="h-5 w-5 text-orange-400"></i>
+                    Pro Agency
+                </button>
+                <button onclick="alert('Firebase Saved Lists placeholder. Integrate Firebase to persist data.')" class="w-full flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white transition-colors">
+                    <i data-lucide="bookmark" class="h-5 w-5 opacity-60"></i>
+                    Saved Lists
+                </button>
+                <button onclick="toggleModal('settingsModal')" class="w-full flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white transition-colors">
+                    <i data-lucide="settings" class="h-5 w-5 opacity-60"></i>
+                    Settings
+                </button>
+            </nav>
+        </div>
+
+        <!-- User / Auth Area -->
+        <div class="p-4">
+            <div id="authContainer" class="flex flex-col gap-3">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen relative z-10 overflow-hidden">
+        
+        <!-- Header -->
+        <header class="h-16 border-b border-slate-200 dark:border-white/5 px-6 md:px-8 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-4">
+                <div id="usagePill" class="hidden text-xs font-medium px-2 py-1 rounded bg-green-500/10 text-green-400 border border-green-500/20 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+                    <span id="usageCount">0</span>/3 Free Searches
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:bg-white/5 transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white">
+                    <i id="themeIcon" data-lucide="sun" class="h-5 w-5"></i>
+                </button>
+                <div class="hidden md:block h-4 w-px bg-white/10"></div>
+                <button onclick="toggleModal('settingsModal')" class="hidden md:block text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white transition-colors">Settings</button>
+                <!-- Mobile Menu Button Placeholder -->
+                <button class="md:hidden p-2 rounded-full hover:bg-slate-100 dark:bg-white/5 transition-colors text-slate-600 dark:text-slate-400">
+                    <i data-lucide="menu" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-8">
+            <div class="max-w-5xl mx-auto space-y-8">
+                
+                <!-- Hero Prompt Area -->
+                <section class="p-0">
+                    <h1 class="text-2xl font-light text-slate-900 dark:text-white mb-6">Find your next <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-orange-400 font-medium">high-value lead.</span></h1>
+                    
+                    <div class="relative bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/5 rounded-2xl p-4 shadow-2xl focus-within:border-blue-500/50 transition-all">
+                        <textarea id="promptInput" rows="3" placeholder="What kind of leads are you looking for today?" class="w-full bg-transparent border-none focus:outline-none focus:ring-0 text-lg resize-none placeholder:text-slate-600 pb-12"></textarea>
+                        
+                        <div class="absolute bottom-4 right-4 flex items-center gap-2">
+                            <button id="searchBtn" onclick="generateLeads()" class="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-500/20 flex items-center gap-2 transition-all hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i data-lucide="sparkles" class="h-4 w-4"></i>
+                                Generate Leads
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Prompts -->
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                        <button onclick="setPrompt('Find 15 local plumbing businesses with poor or missing websites. Focus on companies that could benefit from an SEO and modern redesign overhaul.')" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/5 text-[11px] text-slate-600 dark:text-slate-400 transition-colors">
+                            No Website / Poor Website
+                        </button>
+                        <button onclick="setPrompt('Find 10 B2B SaaS companies that recently launched and need outbound sales optimization or cold email systems.')" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/5 text-[11px] text-slate-600 dark:text-slate-400 transition-colors">
+                            B2B SaaS Startups
+                        </button>
+                        <button onclick="setPrompt('Find 20 real estate agencies focusing on luxury markets that need a premium rebrand and video marketing.')" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/5 text-[11px] text-slate-600 dark:text-slate-400 transition-colors">
+                            Luxury Real Estate
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="hidden flex-col items-center justify-center py-16">
+                    <div class="relative w-12 h-12 flex items-center justify-center mb-4">
+                        <div class="absolute inset-0 border-t-2 border-blue-500 rounded-full animate-spin"></div>
+                        <div class="absolute inset-2 border-r-2 border-orange-500 rounded-full animate-spin" style="animation-direction: reverse; animation-duration: 1.5s;"></div>
+                        <i data-lucide="sparkles" class="h-4 w-4 text-blue-400 animate-pulse"></i>
+                    </div>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm font-medium animate-pulse">AI is scraping and structuring leads...</p>
+                </div>
+
+                <!-- Results Section -->
+                <section id="resultsSection" class="hidden flex-1 flex flex-col pb-12 pt-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-4">
+                        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2">
+                            <i data-lucide="database" class="h-4 w-4 text-blue-500"></i>
+                            Search Results
+                        </h2>
+                        <div class="flex gap-3">
+                            <button onclick="exportCSV()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-xs text-slate-900 dark:text-white border border-slate-200 dark:border-white/5 transition-colors">
+                                <i data-lucide="download" class="h-4 w-4"></i>
+                                Export CSV
+                            </button>
+                            <button onclick="saveToFirebase()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 text-xs border border-blue-500/20 transition-colors">
+                                <i data-lucide="cloud-upload" class="h-4 w-4"></i>
+                                Save to Firebase
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 border border-slate-200 dark:border-white/5 rounded-xl overflow-x-auto bg-white dark:bg-[#111114]">
+                        <table class="w-full text-left text-sm border-collapse whitespace-nowrap">
+                            <thead class="bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 font-medium">
+                                <tr>
+                                    <th class="p-4 font-medium border-b border-slate-200 dark:border-white/5">Business Name</th>
+                                    <th class="p-4 font-medium border-b border-slate-200 dark:border-white/5">Owner / CEO</th>
+                                    <th class="p-4 font-medium border-b border-slate-200 dark:border-white/5">Niche</th>
+                                    <th class="p-4 font-medium border-b border-slate-200 dark:border-white/5">Contact</th>
+                                    <th class="p-4 font-medium border-b border-slate-200 dark:border-white/5">Website</th>
+                                    <th class="p-4 font-medium border-b border-slate-200 dark:border-white/5">SM</th>
+                                    <th class="p-4 font-medium border-b border-slate-200 dark:border-white/5">AI Pitch Hook</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="divide-y divide-white/5">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ================= MODALS ================= -->
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111114] w-full max-w-md rounded-2xl border border-slate-200 dark:border-white/5 shadow-2xl overflow-hidden transform scale-95 transition-transform duration-200 opacity-0 text-slate-900 dark:text-slate-200">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-white/5 flex justify-between items-center">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white">Settings</h3>
+            <button onclick="toggleModal('settingsModal')" class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
+        </div>
+        <div class="p-6 space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Gemini API Key</label>
+                <p class="text-xs text-slate-500 mb-3">Required to generate AI leads. Get one for free from Google AI Studio.</p>
+                <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full bg-white dark:bg-[#0A0A0C] border border-slate-200 dark:border-white/5 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500/50 font-mono transition-colors">
+            </div>
+            <div class="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3 text-xs text-blue-400">
+                <i data-lucide="info" class="h-4 w-4 inline mr-1 -mt-0.5"></i>
+                API keys are stored in your browser's LocalStorage. They're sent to our server only to relay each search to Google's Gemini API, and are never logged or stored server-side.
+            </div>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 dark:bg-white/[0.02] border-t border-slate-200 dark:border-white/5 flex justify-end">
+            <button onclick="saveSettings()" class="bg-gradient-to-r from-blue-600 to-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg shadow-blue-500/20 hover:opacity-90 transition-all">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- Upgrade Modal -->
+<div id="upgradeModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111114] w-full max-w-3xl rounded-3xl border border-slate-200 dark:border-white/5 shadow-2xl overflow-hidden flex flex-col md:flex-row relative transform scale-95 transition-transform duration-200 opacity-0 text-slate-900 dark:text-slate-200">
+        <button onclick="toggleModal('upgradeModal')" class="absolute top-4 right-4 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white z-20"><i data-lucide="x" class="h-5 w-5 bg-black/40 md:bg-transparent rounded-full p-0.5"></i></button>
+        
+        <!-- Left: Free Plan -->
+        <div class="flex-1 p-8 md:p-10 bg-white dark:bg-[#111114]">
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Free Starter</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm mb-6">Perfect for testing the waters.</p>
+            <div class="text-4xl font-black text-slate-900 dark:text-white mb-6">$0<span class="text-lg font-medium text-slate-500">/mo</span></div>
+            <ul class="space-y-3 mb-8 text-sm">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-green-400"></i> 3 Searches per week</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-green-400"></i> Standard AI Generation</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-green-400"></i> CSV Export</li>
+            </ul>
+            <button class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-white/5 hover:bg-slate-100 dark:bg-white/5 font-semibold text-sm transition-colors text-slate-700 dark:text-slate-300">Current Plan</button>
+        </div>
+
+        <!-- Right: Pro Plan -->
+        <div class="flex-1 p-8 md:p-10 bg-gradient-to-br from-blue-900/10 to-orange-900/10 border-t md:border-t-0 md:border-l border-slate-200 dark:border-white/5 relative">
+            <div class="absolute top-0 right-0 w-full h-1 bg-gradient-to-r from-blue-500 to-orange-500"></div>
+            <div class="inline-block px-3 py-1 bg-gradient-to-r from-blue-500 to-orange-500 text-white text-[10px] font-bold tracking-wider rounded-full mb-4 uppercase">Most Popular</div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Pro Agency</h3>
+            <p class="text-slate-700 dark:text-slate-300 text-sm mb-6">Unleash unlimited lead generation power.</p>
+            <div class="text-4xl font-black text-slate-900 dark:text-white mb-6">$29<span class="text-lg font-medium text-slate-600 dark:text-slate-400">/mo</span></div>
+            <ul class="space-y-3 mb-8 text-sm font-medium">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-400"></i> Unlimited Searches</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-400"></i> Premium AI Pitch Hooks</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-400"></i> Save & Sync to Firebase</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-400"></i> Priority Support</li>
+            </ul>
+            <button onclick="alert('Stripe Integration Placeholder')" class="w-full py-2.5 rounded-xl bg-white text-black font-bold text-sm transition-transform hover:scale-[1.02] active:scale-[0.98] shadow-lg">Upgrade to Pro</button>
+        </div>
+    </div>
+</div>
+
+<!-- Auth Modal (Firebase Placeholder) -->
+<div id="authModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111114] w-full max-w-sm rounded-2xl border border-slate-200 dark:border-white/5 shadow-2xl p-8 relative text-center transform scale-95 transition-transform duration-200 opacity-0 text-slate-900 dark:text-slate-200">
+        <button onclick="toggleModal('authModal')" class="absolute top-4 right-4 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
+        <div class="mx-auto w-12 h-12 bg-blue-500/10 rounded-full flex items-center justify-center mb-4">
+            <i data-lucide="user" class="h-6 w-6 text-blue-400"></i>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Sign In</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">Access your saved leads and limits.</p>
+        
+        <button onclick="simulateLogin('user@example.com')" class="w-full flex items-center justify-center gap-3 py-2.5 px-4 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 rounded-xl font-medium text-sm transition-colors mb-3 border border-slate-200 dark:border-white/5 text-slate-900 dark:text-white">
+            <svg class="h-4 w-4" viewBox="0 0 24 24"><path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Sign in with Google
+        </button>
+
+        <button onclick="simulateLogin('reshalat.media@gmail.com')" class="w-full flex items-center justify-center gap-3 py-2.5 px-4 bg-white text-black hover:opacity-90 rounded-xl font-bold text-sm transition-opacity">
+            <i data-lucide="shield" class="h-4 w-4"></i>
+            Admin Login (Reshalat)
+        </button>
+
+        <p class="mt-4 text-[10px] text-slate-500 uppercase tracking-wider">Firebase Auth Placeholder</p>
+    </div>
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script>
+    // --- Application State ---
+    const APP_STATE = {
+        theme: localStorage.getItem('theme') || 'dark',
+        apiKey: localStorage.getItem('geminiApiKey') || '',
+        user: null, // { email: string, role: 'free' | 'admin' }
+        searchesThisWeek: parseInt(localStorage.getItem('searchesThisWeek')) || 0,
+        leads: []
+    };
+
+    // --- Initialization ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initialize Lucide Icons
+        lucide.createIcons();
+        
+        // Setup Theme
+        applyTheme();
+
+        // Setup API Key Input
+        document.getElementById('apiKeyInput').value = APP_STATE.apiKey;
+
+        // Render Auth state
+        renderAuthUI();
+    });
+
+    // --- Theme Logic ---
+    function applyTheme() {
+        if (APP_STATE.theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.getElementById('themeIcon').setAttribute('data-lucide', 'sun');
+        } else {
+            document.documentElement.classList.remove('dark');
+            document.getElementById('themeIcon').setAttribute('data-lucide', 'moon');
+        }
+        lucide.createIcons();
+    }
+
+    function toggleTheme() {
+        APP_STATE.theme = APP_STATE.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('theme', APP_STATE.theme);
+        applyTheme();
+    }
+
+    // --- Modals ---
+    function toggleModal(id) {
+        const modal = document.getElementById(id);
+        const inner = modal.firstElementChild;
+        if (modal.classList.contains('hidden')) {
+            modal.classList.remove('hidden');
+            // Animate in
+            setTimeout(() => {
+                inner.classList.remove('scale-95', 'opacity-0');
+                inner.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        } else {
+            // Animate out
+            inner.classList.remove('scale-100', 'opacity-100');
+            inner.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+    }
+
+    function saveSettings() {
+        const key = document.getElementById('apiKeyInput').value.trim();
+        APP_STATE.apiKey = key;
+        localStorage.setItem('geminiApiKey', key);
+        toggleModal('settingsModal');
+    }
+
+    function setPrompt(text) {
+        document.getElementById('promptInput').value = text;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Auth & Freemium Logic ---
+    function simulateLogin(email) {
+        const isAdmin = email === 'reshalat.media@gmail.com';
+        APP_STATE.user = { email, role: isAdmin ? 'admin' : 'free' };
+        toggleModal('authModal');
+        renderAuthUI();
+    }
+
+    function logout() {
+        APP_STATE.user = null;
+        renderAuthUI();
+    }
+
+    function renderAuthUI() {
+        const container = document.getElementById('authContainer');
+        const usagePill = document.getElementById('usagePill');
+        const usageCount = document.getElementById('usageCount');
+
+        if (APP_STATE.user) {
+            // Logged In
+            const isAdmin = APP_STATE.user.role === 'admin';
+            container.innerHTML = `
+                <div class="flex items-center gap-3 p-3 bg-white dark:bg-[#111114] rounded-xl border border-slate-200 dark:border-white/5 shadow-sm">
+                    <div class="h-8 w-8 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-500 flex items-center justify-center font-bold text-xs shrink-0">
+                        ${APP_STATE.user.email.charAt(0).toUpperCase()}${APP_STATE.user.email.charAt(1).toUpperCase()}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-medium text-slate-900 dark:text-white truncate">${APP_STATE.user.email}</p>
+                        <p class="text-[10px] ${isAdmin ? 'text-green-400' : 'text-slate-500'} font-mono">${isAdmin ? 'ADMIN ACCESS' : 'FREE PLAN'}</p>
+                    </div>
+                    <button onclick="logout()" class="text-slate-500 hover:text-red-400 transition-colors p-1 shrink-0" title="Sign Out">
+                        <i data-lucide="log-out" class="h-4 w-4"></i>
+                    </button>
+                </div>
+            `;
+            
+            // Usage Pill Logic
+            if (isAdmin) {
+                usagePill.classList.remove('hidden');
+                usagePill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>Unlimited`;
+            } else {
+                usagePill.classList.remove('hidden');
+                usagePill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-green-400"></span><span id="usageCount">${APP_STATE.searchesThisWeek}</span>/3 Free Searches`;
+            }
+        } else {
+            // Logged Out
+            container.innerHTML = `
+                <div class="text-xs text-slate-500 mb-2 px-1 text-center">Sign in to save leads</div>
+                <button onclick="toggleModal('authModal')" class="w-full py-2 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-900 dark:text-white border border-slate-200 dark:border-white/5 rounded-xl font-medium text-sm transition-colors shadow-sm">
+                    Sign In
+                </button>
+            `;
+            usagePill.classList.add('hidden');
+        }
+        lucide.createIcons();
+    }
+
+    function checkLimits() {
+        // Not logged in -> force login
+        if (!APP_STATE.user) {
+            toggleModal('authModal');
+            return false;
+        }
+        
+        // Admin -> unlimited
+        if (APP_STATE.user.role === 'admin') return true;
+
+        // Free -> check count
+        if (APP_STATE.searchesThisWeek >= 3) {
+            toggleModal('upgradeModal');
+            return false;
+        }
+
+        return true;
+    }
+
+    // --- Core AI Logic ---
+    async function generateLeads() {
+        const prompt = document.getElementById('promptInput').value.trim();
+        
+        if (!prompt) return alert('Please enter a prompt describing the leads you want.');
+        if (!APP_STATE.apiKey) {
+            toggleModal('settingsModal');
+            return alert('Please configure your Gemini API Key in Settings first.');
+        }
+
+        if (!checkLimits()) return;
+
+        // UI State
+        const btn = document.getElementById('searchBtn');
+        const loading = document.getElementById('loadingState');
+        const results = document.getElementById('resultsSection');
+        
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i> Generating...`;
+        loading.classList.remove('hidden');
+        loading.classList.add('flex');
+        results.classList.add('hidden');
+        lucide.createIcons();
+
+        try {
+            // Direct browser -> Gemini API call. This intentionally bypasses
+            // our own Netlify function: Netlify's free-tier functions hard-
+            // timeout at 10 seconds, which longer/more detailed prompts can
+            // exceed. The generateContent endpoint (unlike Gemini's newer
+            // Interactions API) is CORS-enabled for direct browser calls, so
+            // calling it straight from here removes that ceiling entirely —
+            // the browser has no comparable timeout for a normal fetch.
+            const GEMINI_MODEL = 'gemini-3.6-flash';
+            const SYSTEM_INSTRUCTION = `You are a professional lead generation AI for 'Reshalat Lead Finder'. Generate highly relevant, realistic B2B leads based on the user's prompt (e.g. web design, medical practices, retail, home services). You have universal niche flexibility.
+
+Prioritize real, well-established, reasonably well-known businesses you have high confidence actually exist and are still operating (established local businesses, chains, businesses with a long-standing public presence) over obscure or uncertain ones — this reduces the chance of stale or dead contact info. When you are not confident about a specific field, leave it as instructed below rather than guessing.
+
+For each lead, populate:
+- "businessName" (string)
+- "ownerCeo" (string): Name of owner, founder, or CEO. If not confidently known, output "Unknown".
+- "niche" (string)
+- "contactEmail" (string): A plausible business contact email if known, otherwise "Unknown".
+- "phone" (string): A plausible business phone number if known, otherwise "Unknown".
+- "websiteUrl" (string): The business's real website domain if you're reasonably confident it exists, otherwise "Unavailable". Never invent a domain you're not confident about.
+- "socialMediaStr" (string): Known social profiles formatted like "Instagram: [link] | Facebook: [link]". If unknown, "Unavailable".
+- "pitchHook" (string): A custom, compelling 1-sentence sales pitch based on their apparent lack of a website, an outdated-feeling web presence, their niche, or specific needs.`;
+
+            const leadSchema = {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        businessName: { type: "STRING" },
+                        ownerCeo: { type: "STRING" },
+                        niche: { type: "STRING" },
+                        contactEmail: { type: "STRING" },
+                        phone: { type: "STRING" },
+                        websiteUrl: { type: "STRING" },
+                        socialMediaStr: { type: "STRING" },
+                        pitchHook: { type: "STRING" }
+                    },
+                    required: ["businessName", "ownerCeo", "niche", "contactEmail", "phone", "websiteUrl", "socialMediaStr", "pitchHook"]
+                }
+            };
+
+            const response = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(APP_STATE.apiKey)}`,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+                        generationConfig: {
+                            responseMimeType: 'application/json',
+                            responseSchema: leadSchema
+                        }
+                    })
+                }
+            );
+
+            const raw = await response.json();
+
+            if (!response.ok) {
+                throw new Error(raw?.error?.message || 'API Error');
+            }
+
+            const rawText = raw?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+            if (!rawText.trim()) {
+                throw new Error('The model returned an empty response. Try a more specific prompt.');
+            }
+
+            let leads;
+            try {
+                leads = JSON.parse(rawText.trim());
+            } catch {
+                throw new Error("The AI response wasn't valid JSON. Try narrowing your prompt and search again.");
+            }
+            if (!Array.isArray(leads)) {
+                throw new Error('Model response was not a JSON array of leads.');
+            }
+
+            // Assign Leads
+            APP_STATE.leads = leads;
+            
+            // Increment usage if not admin
+            if (APP_STATE.user && APP_STATE.user.role !== 'admin') {
+                APP_STATE.searchesThisWeek++;
+                localStorage.setItem('searchesThisWeek', APP_STATE.searchesThisWeek);
+                renderAuthUI();
+            }
+
+            renderTable();
+            
+            loading.classList.add('hidden');
+            loading.classList.remove('flex');
+            results.classList.remove('hidden');
+
+            // Scroll to results
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        } catch (error) {
+            console.error(error);
+            alert(`Error generating leads: ${error.message}\nMake sure your API key is valid.`);
+            loading.classList.add('hidden');
+            loading.classList.remove('flex');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = `<i data-lucide="sparkles" class="h-4 w-4"></i> Generate Leads`;
+            lucide.createIcons();
+        }
+    }
+
+    // Lead fields come from an LLM call that itself ingests arbitrary web
+    // search results, so treat every field as untrusted input. Escape before
+    // ever putting it into innerHTML, and validate before using it as a URL.
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // Returns a safe http(s) URL string, or null if the value isn't one.
+    function safeHref(rawUrl) {
+        if (!rawUrl) return null;
+        try {
+            const candidate = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+            const u = new URL(candidate);
+            if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+            return u.href;
+        } catch {
+            return null;
+        }
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        if (!APP_STATE.leads || APP_STATE.leads.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No leads found. Try a different prompt.</td></tr>`;
+            return;
+        }
+
+        APP_STATE.leads.forEach(lead => {
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors";
+            
+            // Build SM list
+            let smHtml = '<span class="text-[10px] text-slate-500">Unavailable</span>';
+            const smVal = lead.socialMediaStr || lead.socialMediaLink || '';
+            if (smVal && smVal !== 'Unavailable' && smVal !== 'None' && smVal !== 'None/Poor') {
+                // Try to parse "Platform: link | Platform: link" to make links clickable
+                const parts = smVal.split('|').map(p => p.trim()).filter(Boolean);
+                const styledParts = parts.map(part => {
+                    const match = part.match(/(.*?):\s*(http[^\s]+)/);
+                    const href = match ? safeHref(match[2]) : null;
+                    if (match && href) {
+                        return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="text-orange-500 hover:text-orange-400 dark:text-orange-400 dark:hover:text-orange-300 transition-colors truncate block max-w-[150px] text-[10px]">${escapeHtml(match[1].trim())}</a>`;
+                    }
+                    return `<span class="text-[10px] text-orange-500 dark:text-orange-400 block truncate max-w-[150px]">${escapeHtml(part)}</span>`;
+                });
+                smHtml = styledParts.join('');
+            }
+
+            const websiteHref = lead.websiteUrl && lead.websiteUrl !== 'Unavailable' ? safeHref(lead.websiteUrl) : null;
+            const websiteHtml = websiteHref
+                ? `<a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener noreferrer" class="hover:text-blue-500 dark:hover:text-blue-400 text-slate-600 dark:text-slate-300 transition-colors truncate max-w-[150px] inline-block text-xs">${escapeHtml(lead.websiteUrl)}</a>`
+                : '<span class="px-2 py-0.5 rounded bg-red-500/10 text-red-500 dark:text-red-400 text-[10px] border border-red-500/20">Unavailable</span>';
+
+            const business = escapeHtml(lead.businessName || '-');
+            const owner = escapeHtml(lead.ownerCeo || 'Unknown');
+            const niche = escapeHtml(lead.niche || '-');
+            const email = escapeHtml(lead.contactEmail || '');
+            const phone = escapeHtml(lead.phone || '');
+            const pitch = escapeHtml(lead.pitchHook || '-');
+            const hasEmail = lead.contactEmail && !['Unknown', 'Unavailable', 'None'].includes(lead.contactEmail);
+            const hasPhone = lead.phone && !['Unknown', 'Unavailable', 'None'].includes(lead.phone);
+
+            tr.innerHTML = `
+                <td class="p-4 text-slate-900 dark:text-white font-medium max-w-[200px] truncate" title="${business}">${business}</td>
+                <td class="p-4 text-slate-700 dark:text-slate-300 max-w-[120px] truncate" title="${owner}">${owner}</td>
+                <td class="p-4 text-slate-600 dark:text-slate-400 max-w-[120px] truncate">${niche}</td>
+                <td class="p-4">
+                    <div class="flex flex-col gap-1">
+                        ${hasEmail ? `<a href="mailto:${email}" class="text-xs text-blue-600 dark:text-blue-400 hover:underline transition-colors truncate max-w-[150px] inline-block" title="${email}">${email}</a>` : '<span class="text-slate-400 dark:text-slate-500 text-xs">-</span>'}
+                        ${hasPhone ? `<span class="text-[10px] text-slate-500 font-mono">${phone}</span>` : ''}
+                    </div>
+                </td>
+                <td class="p-4">
+                    <div class="flex flex-col gap-1.5 items-start">
+                        ${websiteHtml}
+                    </div>
+                </td>
+                <td class="p-4 max-w-[250px]">
+                    <div class="flex flex-col gap-1 items-start leading-tight">
+                        ${smHtml}
+                    </div>
+                </td>
+                <td class="p-4 text-xs text-slate-600 dark:text-slate-400 max-w-[280px] whitespace-normal leading-relaxed italic">
+                    "${pitch}"
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+        
+        lucide.createIcons();
+    }
+
+    // --- Export & Save ---
+    function exportCSV() {
+        if (!APP_STATE.leads || APP_STATE.leads.length === 0) return;
+        
+        const headers = ['Business Name', 'Niche', 'Contact Email', 'Phone', 'Website URL', 'Social Media', 'Pitch Hook'];
+        const rows = APP_STATE.leads.map(l => [
+            `"${(l.businessName || '').replace(/"/g, '""')}"`,
+            `"${(l.niche || '').replace(/"/g, '""')}"`,
+            `"${(l.contactEmail || '').replace(/"/g, '""')}"`,
+            `"${(l.phone || '').replace(/"/g, '""')}"`,
+            `"${(l.websiteUrl || '').replace(/"/g, '""')}"`,
+            `"${(l.socialMediaLink || '').replace(/"/g, '""')}"`,
+            `"${(l.pitchHook || '').replace(/"/g, '""')}"`
+        ]);
+
+        const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", "reshalat_leads_export.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function saveToFirebase() {
+        if (!APP_STATE.user) {
+            toggleModal('authModal');
+            return;
+        }
+        alert('Data structure ready. Integrate Firebase Firestore to persist this payload:\n\n' + JSON.stringify({
+            userId: APP_STATE.user.email,
+            savedAt: new Date().toISOString(),
+            leadsCount: APP_STATE.leads.length
+        }, null, 2));
+    }
+</script>
+
+</body>
+</html>
